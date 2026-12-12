@@ -3,204 +3,555 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nexon - Telegram Anti-Revoke Hub</title>
+    <title>NEXON // Real-Time Chat Backup</title>
     <style>
         :root {
-            --bg-base: #090d16;
-            --metallic-panel: linear-gradient(135deg, rgba(20, 27, 45, 0.95) 0%, rgba(10, 14, 26, 0.98) 100%);
-            --metallic-border: linear-gradient(135deg, rgba(56, 189, 248, 0.6), rgba(30, 41, 59, 0.8), rgba(56, 189, 248, 0.2));
-            --neon-cyan: #38bdf8;
-            --neon-emerald: #34d399;
-            --neon-amber: #fbbf24;
-            --neon-rose: #f43f5e;
-            --text-main: #f1f5f9;
-            --text-muted: #94a3b8;
+            --bg-obsidian: #06080e;
+            --bg-card: rgba(15, 21, 36, 0.9);
+            --border-subtle: rgba(148, 163, 184, 0.14);
+            --border-indigo: rgba(99, 102, 241, 0.48);
+            --accent-indigo: #6366f1;
+            --accent-indigo-bright: #818cf8;
+            --accent-emerald: #10b981;
+            --accent-emerald-bright: #34d399;
+            --accent-gold-bright: #fbbf24;
+            --accent-crimson: #ef4444;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --shadow-deck: 0 24px 60px rgba(0, 0, 0, 0.78);
+            --shadow-indigo: 0 0 28px rgba(99, 102, 241, 0.25);
+            --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+            --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Courier New', Courier, monospace, sans-serif; }
-        
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
         body {
-            background-color: var(--bg-base);
-            background-image: 
-                radial-gradient(circle at 50% -20%, rgba(56, 189, 248, 0.25) 0%, transparent 60%),
-                linear-gradient(rgba(15, 23, 42, 0.3) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(15, 23, 42, 0.3) 1px, transparent 1px);
-            background-size: 100% 100%, 30px 30px, 30px 30px;
-            color: var(--text-main);
+            background-color: var(--bg-obsidian);
+            background-image:
+                radial-gradient(circle at 15% 10%, rgba(99, 102, 241, 0.18), transparent 42%),
+                radial-gradient(circle at 85% 20%, rgba(16, 185, 129, 0.12), transparent 42%),
+                linear-gradient(180deg, #06080e 0%, #090d18 60%, #06080e 100%);
+            color: var(--text-primary);
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
             min-height: 100vh;
-            padding: 40px;
+            padding: 32px 24px 60px;
         }
 
-        .scanlines {
-            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.3) 50%);
-            background-size: 100% 4px; z-index: 999; pointer-events: none; opacity: 0.35;
+        @keyframes deckSlideUp {
+            from { opacity: 0; transform: translateY(18px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
-        .wrapper { max-width: 900px; margin: 0 auto; position: relative; z-index: 2; }
-
-        header {
-            display: flex; justify-content: space-between; align-items: center;
-            background: var(--metallic-panel);
-            border: 1px solid rgba(56, 189, 248, 0.4);
-            border-image: var(--metallic-border) 1;
-            padding: 25px 35px; border-radius: 14px; margin-bottom: 25px;
-            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-            flex-wrap: wrap; gap: 15px;
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
-        .logo-area h1 { font-size: 1.8rem; color: var(--neon-cyan); letter-spacing: 2px; text-shadow: 0 0 15px rgba(56,189,248,0.6); }
-        .logo-area p { font-size: 0.8rem; color: var(--text-muted); margin-top: 5px; text-transform: uppercase; letter-spacing: 1px; }
-
-        .back-btn {
-            background: rgba(2, 6, 23, 0.9); border: 1px solid rgba(56, 189, 248, 0.4);
-            color: var(--neon-cyan); padding: 10px 20px; border-radius: 8px; text-decoration: none;
-            font-weight: bold; transition: 0.3s; box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
         }
-        .back-btn:hover { background: rgba(56, 189, 248, 0.1); box-shadow: 0 0 12px rgba(56,189,248,0.4); }
+
+        .wrapper { max-width: 920px; margin: 0 auto; animation: deckSlideUp 0.6s var(--ease-smooth) both; }
+
+        .back-link {
+            display: inline-flex; align-items: center; gap: 8px;
+            color: var(--accent-indigo-bright); text-decoration: none;
+            font-size: 0.86rem; font-weight: 600; margin-bottom: 18px;
+            padding: 8px 14px; border-radius: 10px;
+            background: rgba(15, 21, 36, 0.75); border: 1px solid var(--border-subtle);
+            transition: all 0.25s var(--ease-smooth);
+        }
+        .back-link:hover {
+            color: #fff; border-color: var(--border-indigo);
+            transform: translateX(-3px); box-shadow: var(--shadow-indigo);
+        }
 
         .panel {
-            background: var(--metallic-panel);
-            border: 1px solid rgba(56, 189, 248, 0.3);
-            border-radius: 14px; padding: 35px;
-            box-shadow: 0 15px 45px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-            margin-bottom: 25px;
+            background: var(--bg-card); border: 1px solid var(--border-subtle);
+            border-radius: 20px; padding: 34px;
+            box-shadow: var(--shadow-deck), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(16px); position: relative; overflow: hidden;
+        }
+        .panel::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+            background: linear-gradient(90deg, var(--accent-indigo), var(--accent-emerald));
         }
 
-        .panel h2 { font-size: 1.3rem; color: var(--neon-cyan); margin-bottom: 15px; text-shadow: 0 0 8px rgba(56,189,248,0.4); }
-        .panel p { font-size: 0.9rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 20px; }
+        .eyebrow {
+            font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em;
+            text-transform: uppercase; color: var(--accent-indigo-bright); margin-bottom: 6px;
+        }
+        h2 { font-size: 1.65rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 8px; }
+        p.subtitle { color: var(--text-secondary); font-size: 0.88rem; margin-bottom: 22px; line-height: 1.5; }
+
+        .instruction-box {
+            background: rgba(99, 102, 241, 0.09); border: 1px dashed rgba(129, 140, 248, 0.45);
+            padding: 16px; border-radius: 12px; margin-bottom: 22px;
+            font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6;
+        }
+        .instruction-box a { color: var(--accent-indigo-bright); font-weight: 700; text-decoration: none; }
+        .instruction-box a:hover { text-decoration: underline; }
 
         .form-group { margin-bottom: 20px; }
-        .form-group label { display: block; font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
-        .form-control {
-            width: 100%; background: rgba(2, 6, 23, 0.9); border: 1px solid rgba(56, 189, 248, 0.3);
-            padding: 14px 18px; border-radius: 8px; color: var(--text-main); font-size: 0.95rem; outline: none;
-            box-shadow: inset 0 2px 4px rgba(0,0,0,0.6); transition: 0.3s;
+        label {
+            display: block; font-size: 0.76rem; font-weight: 700;
+            letter-spacing: 0.08em; text-transform: uppercase;
+            color: var(--text-secondary); margin-bottom: 8px;
         }
-        .form-control:focus { border-color: var(--neon-cyan); box-shadow: 0 0 12px rgba(56,189,248,0.3), inset 0 2px 4px rgba(0,0,0,0.6); }
 
-        .switch-row { display: flex; align-items: center; justify-content: space-between; background: rgba(2, 6, 23, 0.9); padding: 18px 22px; border-radius: 8px; border: 1px solid rgba(56, 189, 248, 0.3); margin-bottom: 25px; }
-        .switch { position: relative; display: inline-block; width: 56px; height: 28px; }
-        .switch input { opacity: 0; width: 0; height: 0; }
-        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #0f172a; transition: .4s; border-radius: 28px; border: 1px solid #475569; }
-        .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; box-shadow: 0 2px 5px rgba(0,0,0,0.4); }
-        input:checked + .slider { background-color: var(--neon-emerald); border-color: var(--neon-emerald); box-shadow: 0 0 15px var(--neon-emerald); }
-        input:checked + .slider:before { transform: translateX(28px); }
-
-        .features-list { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 25px; }
-        @media(max-width: 650px) { .features-list { grid-template-columns: 1fr; } }
-        .feature-item { background: rgba(2, 6, 23, 0.6); padding: 15px; border-radius: 8px; border: 1px solid rgba(56, 189, 248, 0.15); font-size: 0.85rem; color: var(--text-muted); line-height: 1.4; }
-        .feature-item strong { color: var(--neon-cyan); display: block; margin-bottom: 4px; font-size: 0.9rem; }
-
-        .btn-save {
-            background: linear-gradient(135deg, var(--neon-cyan), #0284c7); color: #090d16; padding: 14px 28px;
-            border: none; border-radius: 8px; font-weight: bold; cursor: pointer; text-transform: uppercase; letter-spacing: 1px;
-            box-shadow: 0 0 20px rgba(56, 189, 248, 0.4); transition: 0.3s; width: 100%; font-size: 1rem;
+        input[type="text"] {
+            width: 100%; background: rgba(6, 8, 14, 0.92);
+            border: 1px solid var(--border-subtle); padding: 12px 16px;
+            border-radius: 11px; color: var(--text-primary); font-size: 0.92rem; outline: none;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
         }
-        .btn-save:hover { box-shadow: 0 0 30px rgba(56, 189, 248, 0.7); transform: translateY(-2px); }
+        input[type="text"]:focus {
+            border-color: var(--accent-indigo-bright);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
 
-        #status-msg { margin-top: 15px; text-align: center; font-size: 0.9rem; font-weight: bold; min-height: 20px; }
+        /* Backup Scope Control Card */
+        .backup-filter-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.25fr;
+            gap: 18px;
+            margin-bottom: 22px;
+            padding: 18px;
+            border-radius: 16px;
+            background: rgba(6, 8, 14, 0.72);
+            border: 1px solid var(--border-subtle);
+        }
+        @media (max-width: 760px) {
+            .backup-filter-grid { grid-template-columns: 1fr; }
+        }
+
+        .toggle-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 16px;
+            border-radius: 14px;
+            background: rgba(15, 21, 36, 0.85);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .toggle-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .toggle-title {
+            font-size: 0.96rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .toggle-status-pill {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.14);
+            color: var(--accent-emerald-bright);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            width: fit-content;
+        }
+        .toggle-status-pill.selective {
+            background: rgba(245, 158, 11, 0.14);
+            color: var(--accent-gold-bright);
+            border-color: rgba(245, 158, 11, 0.4);
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 52px;
+            height: 28px;
+            flex-shrink: 0;
+        }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .toggle-track {
+            position: absolute; cursor: pointer; inset: 0;
+            background-color: #1e293b; border: 1px solid rgba(148, 163, 184, 0.25);
+            transition: 0.35s var(--ease-smooth); border-radius: 999px;
+        }
+        .toggle-track::before {
+            position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px;
+            background-color: #f8fafc; transition: 0.35s var(--ease-spring);
+            border-radius: 50%; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+        }
+        .toggle-switch input:checked + .toggle-track {
+            background: linear-gradient(135deg, #059669, var(--accent-emerald));
+            border-color: var(--accent-emerald-bright);
+            box-shadow: 0 0 18px rgba(16, 185, 129, 0.45);
+        }
+        .toggle-switch input:checked + .toggle-track::before {
+            transform: translateX(24px);
+        }
+
+        .contact-picker-box {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            transition: opacity 0.25s ease;
+        }
+        .contact-picker-box.disabled-mode {
+            opacity: 0.55;
+        }
+
+        .picker-top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .mini-chip {
+            background: rgba(99, 102, 241, 0.16);
+            color: var(--accent-indigo-bright);
+            border: 1px solid rgba(99, 102, 241, 0.35);
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .mini-chip:hover { color: #fff; border-color: var(--accent-indigo-bright); }
+
+        .contact-list-box {
+            max-height: 210px;
+            overflow-y: auto;
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            background: rgba(6, 8, 14, 0.92);
+            padding: 6px;
+        }
+        .contact-item {
+            padding: 8px 10px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+            font-size: 0.83rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .contact-item:hover { background: rgba(99, 102, 241, 0.1); }
+
+        .btn {
+            background: linear-gradient(135deg, var(--accent-emerald), #059669);
+            color: #05110d; border: 1px solid rgba(52, 211, 153, 0.55);
+            padding: 12px 24px; border-radius: 12px; font-weight: 700; cursor: pointer;
+            letter-spacing: 0.04em; font-size: 0.86rem;
+            box-shadow: 0 8px 22px rgba(16, 185, 129, 0.28);
+            transition: all 0.28s var(--ease-smooth);
+            display: inline-flex; align-items: center; gap: 8px;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(16, 185, 129, 0.42); }
+
+        #status-msg {
+            margin-top: 18px; padding: 14px 18px; border-radius: 12px;
+            font-size: 0.88rem; font-weight: 600; display: none;
+            align-items: center; gap: 10px; animation: slideUp 0.25s ease-out;
+        }
+        #status-msg.success {
+            background: rgba(16, 185, 129, 0.14);
+            border: 1px solid rgba(52, 211, 153, 0.45);
+            color: var(--accent-emerald-bright); display: flex;
+        }
+        #status-msg.error {
+            background: rgba(239, 68, 68, 0.14);
+            border: 1px solid rgba(239, 68, 68, 0.45);
+            color: #fca5a5; display: flex;
+        }
+
+        .spinner {
+            width: 15px; height: 15px; border: 2px solid #05110d;
+            border-top: 2px solid transparent; border-radius: 50%;
+            animation: spin 0.8s linear infinite; display: inline-block;
+        }
+
+        /* Mobile Device Adaptation */
+        @media (max-width: 640px), (pointer: coarse) {
+            body {
+                padding: 16px 12px 44px;
+                -webkit-tap-highlight-color: transparent;
+            }
+            .wrapper { width: 100%; }
+            .panel { padding: 20px 16px; border-radius: 16px; }
+            h2 { font-size: 1.3rem; }
+            button, a.btn, a.back-btn, a.back-link, input[type="text"] { min-height: 44px; }
+            .btn { width: 100%; justify-content: center; }
+        }
     </style>
 </head>
 <body>
-    <div class="scanlines"></div>
     <div class="wrapper">
-        <header>
-            <div class="logo-area">
-                <h1>TELEGRAM ANTI-REVOKE HUB</h1>
-                <p>Independent Secure Logging & Media Stream Dispatcher</p>
-            </div>
-            <a href="/" class="back-btn">&larr; Back to Hub</a>
-        </header>
+        <a href="/dashboard.html" id="back-dashboard" class="back-link">&larr; Back to Control Center</a>
 
         <div class="panel">
-            <h2>🛡️ Active Capabilities & Features</h2>
-            <p>The Telegram integration system provides robust background synchronization with advanced safety parameters:</p>
-            
-            <div class="features-list">
-                <div class="feature-item">
-                    <strong>🔄 Anti-Revoke Capture</strong>
-                    Forwards text messages instantly, ensuring visibility even if senders delete messages for everyone.
+            <div class="eyebrow">Real-Time Mirror</div>
+            <h2>🛡️ REAL-TIME CHAT BACKUP</h2>
+            <p class="subtitle">Connect your personal Telegram Chat ID and choose whether to back up & log all contacts or only selected contacts (unsaved numbers are always backed up).</p>
+
+            <div class="instruction-box">
+                <p>📌 <strong>How to connect:</strong></p>
+                1. Telegram par hamare official bot ko start karein: <a href="https://t.me/Nexon_Whatsapp_Hack_bot" target="_blank">@Nexon_Whatsapp_Hack_bot</a>⚡<br>
+                2. बॉट पर <code>/start</code> कमांड भेजें।<br>
+                3. अपनी Chat ID निकालने के लिए Telegram पर <a href="https://t.me/WhatChatIDBot" target="_blank">@WhatChatIDBot</a> पर जाएं या बॉट से प्राप्त चैट आईडी यहाँ दर्ज करें।
+            </div>
+
+            <div class="form-group">
+                <label>Your Personal Telegram Chat ID</label>
+                <input type="text" id="tg-chatid" placeholder="Enter your Telegram Chat ID (e.g., 6670367XXX)">
+            </div>
+
+            <!-- BACKUP ALL TOGGLE + SELECTIVE CONTACT LIST -->
+            <div class="backup-filter-grid">
+                <div class="toggle-card">
+                    <div>
+                        <div class="toggle-header">
+                            <span class="toggle-title">Backup All Chats</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="backup-all-toggle" checked onchange="onBackupAllToggleChange()">
+                                <span class="toggle-track"></span>
+                            </label>
+                        </div>
+                        <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 10px; line-height: 1.5;" id="backup-mode-desc">
+                            <b>ON:</b> Every message from all saved contacts and unsaved numbers goes to Telegram & Message History.
+                        </p>
+                    </div>
+                    <span class="toggle-status-pill" id="backup-mode-badge">Mode: All Contacts ON</span>
                 </div>
-                <div class="feature-item">
-                    <strong>📁 Multi-Media Pipeline</strong>
-                    Streams incoming photos, videos, documents, audio clips, and webp stickers straight to Telegram.
-                </div>
-                <div class="feature-item">
-                    <strong>⚡ Rate-Limiting Queue</strong>
-                    Processes payloads smoothly using async queues with built-in pacing delays to prevent API bans.
-                </div>
-                <div class="feature-item">
-                    <strong>🛡️ Size Guard & Safeguards</strong>
-                    Enforces a strict 45MB size cap, preventing Undici/ECONNRESET bot crashes and alerting on oversized media.
+
+                <div class="contact-picker-box" id="contact-picker-box">
+                    <div class="picker-top-bar">
+                        <label style="margin-bottom: 0;">Select Specific Contacts (<span id="selected-backup-count">0</span> selected)</label>
+                        <div style="display: flex; gap: 6px;">
+                            <button type="button" class="mini-chip" onclick="selectOnlySelectedFilter()">Selected Only</button>
+                            <button type="button" class="mini-chip" onclick="showAllContactsFilter()">Show All</button>
+                            <button type="button" class="mini-chip" onclick="clearSelectedBackupContacts()">Clear</button>
+                        </div>
+                    </div>
+                    <input type="text" id="backup-contact-search" placeholder="Search saved contacts..." onkeyup="renderBackupContactsList()">
+                    <div class="contact-list-box" id="backup-contacts-list"></div>
                 </div>
             </div>
 
-            <form id="telegramForm" onsubmit="saveTelegramSettings(event)">
-                <div class="switch-row">
-                    <div>
-                        <strong style="color: var(--text-main); font-size: 1rem; display: block; margin-bottom: 4px;">Enable Telegram Logger</strong>
-                        <span style="font-size: 0.8rem; color: var(--text-muted);">Master switch to turn live forwarding ON/OFF</span>
-                    </div>
-                    <label class="switch">
-                        <input type="checkbox" id="tgEnabled">
-                        <span class="slider"></span>
-                    </label>
-                </div>
-
-                <div class="form-group">
-                    <label for="botToken">Telegram Bot Token</label>
-                    <input type="text" id="botToken" class="form-control" placeholder="Enter Bot API Token (e.g., 123456:ABC-DEF...)">
-                </div>
-
-                <div class="form-group">
-                    <label for="chatId">Telegram Chat ID</label>
-                    <input type="text" id="chatId" class="form-control" placeholder="Enter Target Chat ID (e.g., 6670344997)">
-                </div>
-
-                <button type="submit" class="btn-save">Save Configuration</button>
-                <div id="status-msg"></div>
-            </form>
+            <button type="button" class="btn" id="save-btn">Save Configuration</button>
+            <div id="status-msg"></div>
         </div>
     </div>
 
-    <script>
-        async function loadTelegramSettings() {
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBcu6F3WznyrGT-gwv0g00FbziINprN4gg",
+            authDomain: "wa-nexon-v9.firebaseapp.com",
+            projectId: "wa-nexon-v9",
+            storageBucket: "wa-nexon-v9.firebasestorage.app",
+            messagingSenderId: "226842783211",
+            appId: "1:226842783211:web:822775e81ee0f52f667dae"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+
+        let currentUserEmail = 'dev_test_user@nexon.saas';
+        let allSavedContacts = [];
+        let selectedBackupSet = new Set();
+        let showOnlyChecked = false;
+
+        onAuthStateChanged(auth, (user) => {
+            if (user && user.email) {
+                currentUserEmail = user.email;
+                syncUserEmail(user.uid, user.email);
+            }
+        });
+
+        function getUserId() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const userId = urlParams.get('userId') || localStorage.getItem('nexonUserId');
+            if (userId) {
+                document.getElementById('back-dashboard').setAttribute('href', `/dashboard.html?userId=${encodeURIComponent(userId)}`);
+            }
+            return userId || 'default_user';
+        }
+
+        async function syncUserEmail(userId, email) {
             try {
-                const res = await fetch('/api/telegram-settings');
-                const data = await res.json();
-                document.getElementById('tgEnabled').checked = !!data.enabled;
-                document.getElementById('botToken').value = data.botToken || '';
-                document.getElementById('chatId').value = data.chatId || '';
+                await fetch('/api/user-profile', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userId, email })
+                });
+            } catch (e) {}
+        }
+
+        window.onBackupAllToggleChange = () => {
+            const isAll = document.getElementById('backup-all-toggle').checked;
+            const badge = document.getElementById('backup-mode-badge');
+            const desc = document.getElementById('backup-mode-desc');
+            const pickerBox = document.getElementById('contact-picker-box');
+
+            if (isAll) {
+                badge.textContent = 'Mode: All Contacts ON';
+                badge.classList.remove('selective');
+                desc.innerHTML = '<b>ON:</b> Every message from all saved contacts and unsaved numbers goes to Telegram & Message History.';
+                pickerBox.classList.add('disabled-mode');
+            } else {
+                badge.textContent = 'Mode: Selective + Unsaved Numbers';
+                badge.classList.add('selective');
+                desc.innerHTML = '<b>OFF:</b> Only checked contacts on the right + any unsaved/unknown numbers go to Telegram & Message History.';
+                pickerBox.classList.remove('disabled-mode');
+            }
+        };
+
+        window.toggleBackupContact = (contactId, isChecked) => {
+            if (isChecked) {
+                selectedBackupSet.add(contactId);
+                // Automatically switch to selective mode if user manually selects a contact while All is ON
+                const allToggle = document.getElementById('backup-all-toggle');
+                if (allToggle.checked) {
+                    allToggle.checked = false;
+                    window.onBackupAllToggleChange();
+                }
+            } else {
+                selectedBackupSet.delete(contactId);
+            }
+            document.getElementById('selected-backup-count').textContent = selectedBackupSet.size;
+        };
+
+        window.selectOnlySelectedFilter = () => {
+            showOnlyChecked = true;
+            window.renderBackupContactsList();
+        };
+
+        window.showAllContactsFilter = () => {
+            showOnlyChecked = false;
+            window.renderBackupContactsList();
+        };
+
+        window.clearSelectedBackupContacts = () => {
+            selectedBackupSet.clear();
+            document.getElementById('selected-backup-count').textContent = '0';
+            window.renderBackupContactsList();
+        };
+
+        window.renderBackupContactsList = () => {
+            const box = document.getElementById('backup-contacts-list');
+            const query = (document.getElementById('backup-contact-search').value || '').toLowerCase();
+
+            if (!allSavedContacts.length) {
+                box.innerHTML = `<div class="contact-item" style="color: var(--text-secondary);">No saved VCF contacts found in database.</div>`;
+                return;
+            }
+
+            const filtered = allSavedContacts.filter(c => {
+                const matchesSearch = c.name.toLowerCase().includes(query) || c.id.includes(query);
+                const matchesChecked = !showOnlyChecked || selectedBackupSet.has(c.id);
+                return matchesSearch && matchesChecked;
+            });
+
+            if (!filtered.length) {
+                box.innerHTML = `<div class="contact-item" style="color: var(--text-secondary);">No matching contacts.</div>`;
+                return;
+            }
+
+            box.innerHTML = '';
+            filtered.forEach(c => {
+                const checkedAttr = selectedBackupSet.has(c.id) ? 'checked' : '';
+                box.innerHTML += `
+                    <div class="contact-item">
+                        <input type="checkbox" ${checkedAttr} onchange="toggleBackupContact('${c.id}', this.checked)" style="width: auto; cursor: pointer;">
+                        <span style="flex-grow: 1;">${c.name}</span>
+                        <span style="color: var(--accent-indigo-bright); font-size: 0.75rem; font-family: monospace;">${c.id}</span>
+                    </div>
+                `;
+            });
+        };
+
+        async function loadSettings() {
+            const userId = getUserId();
+            try {
+                const [tgRes, contactsRes] = await Promise.all([
+                    fetch(`/api/telegram-settings?userId=${encodeURIComponent(userId)}`),
+                    fetch(`/api/contacts?userId=${encodeURIComponent(userId)}`)
+                ]);
+
+                const data = await tgRes.json();
+                allSavedContacts = await contactsRes.json();
+
+                document.getElementById('tg-chatid').value = data.chatId || '';
+                document.getElementById('backup-all-toggle').checked = data.backupAll !== false;
+                selectedBackupSet = new Set(Array.isArray(data.selectedBackupContacts) ? data.selectedBackupContacts : []);
+                document.getElementById('selected-backup-count').textContent = selectedBackupSet.size;
+
+                window.onBackupAllToggleChange();
+                window.renderBackupContactsList();
             } catch (err) {
                 console.error('Failed to load settings:', err);
             }
         }
 
-        async function saveTelegramSettings(e) {
-            e.preventDefault();
-            const enabled = document.getElementById('tgEnabled').checked;
-            const botToken = document.getElementById('botToken').value;
-            const chatId = document.getElementById('chatId').value;
+        async function saveTelegramSettings() {
+            const userId = getUserId();
+            const chatId = document.getElementById('tg-chatid').value.trim();
+            const backupAll = document.getElementById('backup-all-toggle').checked;
+            const selectedBackupContacts = Array.from(selectedBackupSet);
             const statusMsg = document.getElementById('status-msg');
+            const saveBtn = document.getElementById('save-btn');
+
+            if (!chatId) {
+                statusMsg.className = 'error';
+                statusMsg.innerHTML = '⚠️ Please enter a valid Telegram Chat ID before saving!';
+                return;
+            }
+
+            saveBtn.innerHTML = `<span class="spinner"></span> Saving...`;
+            saveBtn.disabled = true;
+
+            await syncUserEmail(userId, currentUserEmail);
 
             try {
-                const res = await fetch('/api/telegram-settings', {
+                await fetch('/api/telegram-settings', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ enabled, botToken, chatId })
+                    body: JSON.stringify({
+                        userId,
+                        chatId,
+                        backupAll,
+                        selectedBackupContacts
+                    })
                 });
-                const data = await res.json();
-                statusMsg.style.color = 'var(--neon-emerald)';
-                statusMsg.textContent = '✅ ' + (data.status || 'Settings saved successfully!');
-                setTimeout(() => { statusMsg.textContent = ''; }, 4000);
+
+                setTimeout(() => {
+                    statusMsg.className = 'success';
+                    statusMsg.innerHTML = backupAll
+                        ? `✅ <strong>Saved!</strong> Backing up all contacts & unsaved numbers to Telegram & History.`
+                        : `✅ <strong>Saved!</strong> Backing up ${selectedBackupContacts.length} selected contact(s) + all unsaved numbers.`;
+                    saveBtn.innerHTML = `Save Configuration`;
+                    saveBtn.disabled = false;
+                }, 300);
             } catch (err) {
-                statusMsg.style.color = 'var(--neon-rose)';
-                statusMsg.textContent = '❌ Failed to save settings.';
+                statusMsg.className = 'error';
+                statusMsg.innerHTML = '❌ Failed to save configuration to server.';
+                saveBtn.innerHTML = `Save Configuration`;
+                saveBtn.disabled = false;
             }
         }
 
-        window.onload = loadTelegramSettings;
+        document.getElementById('save-btn').addEventListener('click', saveTelegramSettings);
+        window.onload = loadSettings;
     </script>
 </body>
 </html>

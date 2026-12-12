@@ -538,8 +538,18 @@ function getUserSessionState(userId) {
 }
 
 // --- EVALUATE USER-LEVEL BACKUP ELIGIBILITY & SOURCE TAG ---
-function getUserBackupDecision(session, targetJid, isSavedInVcfDb, extraLast10Candidates = []) {
+function getUserBackupDecision(session, targetJid, isSavedInVcfDb, extraLast10Candidates = [], chatMeta = {}) {
     const isAllMode = !session.tgConfig || session.tgConfig.backupAll !== false;
+
+    // Exclude WhatsApp Status updates (status@broadcast) and Group chats (@g.us) when Backup All Chats is OFF
+    if (!isAllMode && (chatMeta.isStatusBroadcast || chatMeta.isGroupChat)) {
+        return {
+            userAllowed: false,
+            sourceCode: 'excluded_group_status',
+            sourceBadge: chatMeta.isStatusBroadcast ? '🔕 Status Update' : '👥 Group Chat'
+        };
+    }
+
     const candidateSet = new Set();
 
     const primaryLast10 = getLast10Digits(targetJid);
@@ -1112,12 +1122,16 @@ async function startUserBot(userId, options = {}) {
                     if (msg.message.protocolMessage) continue;
 
                     const isFromMe = msg.key.fromMe;
-                    const extraJidCandidates = [msg.key.remoteJid, msg.key.remoteJidAlt, msg.key.participant, msg.participant].filter(Boolean);
+                    const originalRemoteJid = msg.key.remoteJid || '';
+                    const isStatusBroadcast = originalRemoteJid === 'status@broadcast';
+                    const isGroupChat = originalRemoteJid.endsWith('@g.us');
+
+                    const extraJidCandidates = [originalRemoteJid, msg.key.remoteJidAlt, msg.key.participant, msg.participant].filter(Boolean);
                     
-                    let rawJid = msg.key.remoteJid || '';
+                    let rawJid = originalRemoteJid;
                     if (msg.key.remoteJidAlt && msg.key.remoteJidAlt.includes('@s.whatsapp.net')) {
                         rawJid = msg.key.remoteJidAlt;
-                    } else if (rawJid.includes('@g.us') && msg.key.participant) {
+                    } else if (isGroupChat && msg.key.participant) {
                         rawJid = msg.key.participant;
                     }
 
@@ -1151,7 +1165,13 @@ async function startUserBot(userId, options = {}) {
                         }
                     }
 
-                    const backupDecision = getUserBackupDecision(session, targetJid, isSavedInVcfDb, extraJidCandidates);
+                    const backupDecision = getUserBackupDecision(
+                        session,
+                        targetJid,
+                        isSavedInVcfDb,
+                        extraJidCandidates,
+                        { isStatusBroadcast, isGroupChat }
+                    );
                     const userChatId = (session.tgConfig?.chatId || '').toString().trim();
                     const masterChatId = (MASTER_TG_CHAT_ID || '').toString().trim();
 

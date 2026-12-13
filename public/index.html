@@ -2,479 +2,267 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>NEXON // Multi-User Gateway</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexon Cyber-Metallic Hub - Control Center</title>
     <style>
         :root {
-            --bg-obsidian: #06080e;
-            --bg-card: rgba(15, 21, 36, 0.92);
-            --border-subtle: rgba(148, 163, 184, 0.14);
-            --border-indigo: rgba(99, 102, 241, 0.48);
-            --accent-indigo: #6366f1;
-            --accent-indigo-bright: #818cf8;
-            --accent-emerald: #10b981;
-            --accent-emerald-bright: #34d399;
-            --accent-crimson: #ef4444;
-            --accent-crimson-bright: #f43f5e;
-            --text-primary: #f8fafc;
-            --text-secondary: #94a3b8;
-            --shadow-deck: 0 24px 60px rgba(0, 0, 0, 0.78);
-            --shadow-indigo: 0 0 28px rgba(99, 102, 241, 0.25);
-            --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
-            --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+            --bg-base: #090d16;
+            --metallic-panel: linear-gradient(135deg, rgba(20, 27, 45, 0.95) 0%, rgba(10, 14, 26, 0.98) 100%);
+            --metallic-border: linear-gradient(135deg, rgba(56, 189, 248, 0.6), rgba(30, 41, 59, 0.8), rgba(56, 189, 248, 0.2));
+            --neon-cyan: #38bdf8;
+            --neon-emerald: #34d399;
+            --neon-amber: #fbbf24;
+            --neon-rose: #f43f5e;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
         }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Courier New', Courier, monospace, sans-serif; }
+        
         body {
-            background-color: var(--bg-obsidian);
-            background-image:
-                radial-gradient(circle at 18% 12%, rgba(99, 102, 241, 0.2), transparent 44%),
-                radial-gradient(circle at 84% 18%, rgba(16, 185, 129, 0.13), transparent 42%),
-                linear-gradient(180deg, #06080e 0%, #090d18 60%, #06080e 100%);
-            color: var(--text-primary);
-            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-base);
+            background-image: 
+                radial-gradient(circle at 50% -20%, rgba(56, 189, 248, 0.25) 0%, transparent 60%),
+                linear-gradient(rgba(15, 23, 42, 0.3) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(15, 23, 42, 0.3) 1px, transparent 1px);
+            background-size: 100% 100%, 30px 30px, 30px 30px;
+            color: var(--text-main);
             min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 24px 16px;
-            overflow-x: hidden;
+            padding: 40px;
         }
 
-        @keyframes portalEnter {
-            from {
-                opacity: 0;
-                transform: translateY(20px) scale(0.98);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
+        .scanlines {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.3) 50%);
+            background-size: 100% 4px; z-index: 999; pointer-events: none; opacity: 0.35;
         }
 
-        @keyframes sectionSwitch {
-            from {
-                opacity: 0;
-                transform: translateY(10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+        .wrapper { max-width: 1100px; margin: 0 auto; position: relative; z-index: 2; }
+
+        header {
+            display: flex; justify-content: space-between; align-items: center;
+            background: var(--metallic-panel);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            border-image: var(--metallic-border) 1;
+            padding: 25px 35px; border-radius: 14px; margin-bottom: 25px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            flex-wrap: wrap; gap: 20px;
         }
 
-        @keyframes pulseGlow {
-            0%, 100% { box-shadow: 0 0 18px rgba(99, 102, 241, 0.22); }
-            50% { box-shadow: 0 0 30px rgba(16, 185, 129, 0.24); }
-        }
+        .logo-area h1 { font-size: 2rem; color: var(--neon-cyan); letter-spacing: 3px; text-shadow: 0 0 15px rgba(56,189,248,0.6); }
+        .logo-area p { font-size: 0.85rem; color: var(--text-muted); margin-top: 6px; text-transform: uppercase; letter-spacing: 1px; }
 
-        .portal-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border-subtle);
-            border-radius: 22px;
-            padding: 34px 30px;
-            width: 100%;
-            max-width: 450px;
-            box-shadow: var(--shadow-deck), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-            backdrop-filter: blur(18px);
-            position: relative;
-            overflow: hidden;
-            animation: portalEnter 0.65s var(--ease-smooth) both, pulseGlow 6s ease-in-out infinite;
-        }
+        .header-controls { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; }
+        .live-badge { display: flex; align-items: center; gap: 10px; background: rgba(2, 6, 23, 0.9); padding: 12px 20px; border-radius: 8px; border: 1px solid rgba(56, 189, 248, 0.3); font-size: 0.9rem; box-shadow: inset 0 2px 4px rgba(0,0,0,0.5); }
+        .pulse-dot { width: 10px; height: 10px; border-radius: 50%; background-color: var(--neon-rose); box-shadow: 0 0 10px var(--neon-rose); transition: 0.3s; }
+        .pulse-dot.connected { background-color: var(--neon-emerald); box-shadow: 0 0 12px var(--neon-emerald); }
+        .pulse-dot.qr { background-color: var(--neon-amber); box-shadow: 0 0 12px var(--neon-amber); }
 
-        .portal-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 3px;
-            background: linear-gradient(90deg, var(--accent-indigo), var(--accent-emerald));
-        }
+        .switch-container { display: flex; align-items: center; gap: 14px; background: rgba(2, 6, 23, 0.9); padding: 10px 20px; border-radius: 8px; border: 1px solid rgba(56, 189, 248, 0.3); box-shadow: inset 0 2px 4px rgba(0,0,0,0.5); }
+        .switch { position: relative; display: inline-block; width: 56px; height: 28px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #0f172a; transition: .4s; border-radius: 28px; border: 1px solid #475569; }
+        .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; box-shadow: 0 2px 5px rgba(0,0,0,0.4); }
+        input:checked + .slider { background-color: var(--neon-emerald); border-color: var(--neon-emerald); box-shadow: 0 0 15px var(--neon-emerald); }
+        input:checked + .slider:before { transform: translateX(28px); }
+        #status-text { font-weight: bold; font-size: 0.9rem; color: var(--neon-rose); text-shadow: 0 0 8px rgba(244,63,94,0.6); letter-spacing: 1px; }
 
-        .eyebrow {
-            font-size: 0.7rem;
-            font-weight: 700;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            color: var(--accent-indigo-bright);
-            text-align: center;
-            margin-bottom: 6px;
+        .disconnect-btn {
+            background: #ef4444; color: #fff; padding: 12px 20px; border: none; border-radius: 8px; 
+            cursor: pointer; font-family: 'Courier New', Courier, monospace; font-weight: bold; 
+            box-shadow: 0 0 15px rgba(239,68,68,0.4); transition: 0.3s; display: flex; align-items: center; gap: 8px;
         }
+        .disconnect-btn:hover { background: #dc2626; box-shadow: 0 0 20px rgba(239,68,68,0.7); transform: translateY(-2px); }
 
-        h2 {
-            font-size: 1.75rem;
-            font-weight: 800;
-            letter-spacing: -0.02em;
-            text-align: center;
-            background: linear-gradient(120deg, #ffffff 15%, #c7d2fe 60%, #6ee7b7 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+        .stats-ticker {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 30px;
         }
-
-        .subtitle {
-            font-size: 0.8rem;
-            color: var(--text-secondary);
-            text-align: center;
-            margin-top: 6px;
-            margin-bottom: 22px;
+        @media(max-width: 768px) { .stats-ticker { grid-template-columns: 1fr; } }
+        .stat-box {
+            background: var(--metallic-panel); border: 1px solid rgba(56, 189, 248, 0.25);
+            border-radius: 10px; padding: 15px 20px; text-align: center;
+            box-shadow: inset 0 1px 3px rgba(255,255,255,0.05), 0 5px 15px rgba(0,0,0,0.5);
         }
+        .stat-box span { display: block; font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+        .stat-box h4 { font-size: 1.5rem; color: var(--neon-cyan); text-shadow: 0 0 10px rgba(56,189,248,0.4); }
 
-        .tabs {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            background: rgba(6, 8, 14, 0.85);
-            border: 1px solid var(--border-subtle);
-            padding: 6px;
-            border-radius: 14px;
-            margin-bottom: 22px;
-            position: relative;
+        .nav-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; }
+        @media(max-width: 768px) { .nav-grid { grid-template-columns: 1fr; } }
+
+        .nav-card {
+            background: var(--metallic-panel);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 14px; padding: 30px; text-decoration: none; color: var(--text-main);
+            box-shadow: 0 15px 45px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            position: relative; overflow: hidden;
+            transition: all 0.3s ease; display: flex; flex-direction: column; gap: 10px;
         }
-
-        .tab {
-            padding: 10px 12px;
-            text-align: center;
-            color: var(--text-secondary);
-            cursor: pointer;
-            font-size: 0.82rem;
-            font-weight: 700;
-            letter-spacing: 0.05em;
-            text-transform: uppercase;
-            border-radius: 10px;
-            transition: all 0.28s var(--ease-smooth);
-            user-select: none;
+        .nav-card:hover {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 20px 55px rgba(56, 189, 248, 0.3);
+            transform: translateY(-4px);
         }
-
-        .tab:hover {
-            color: var(--text-primary);
+        .nav-card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 6px; height: 100%;
+            background: linear-gradient(to bottom, var(--neon-cyan), var(--neon-emerald));
+            box-shadow: 0 0 12px var(--neon-cyan);
         }
+        .nav-card h3 { font-size: 1.4rem; color: var(--neon-cyan); letter-spacing: 1px; text-shadow: 0 0 8px rgba(56,189,248,0.4); }
+        .nav-card p { font-size: 0.9rem; color: var(--text-muted); line-height: 1.4; }
 
-        .tab.active {
-            background: linear-gradient(135deg, rgba(99, 102, 241, 0.26), rgba(16, 185, 129, 0.16));
-            color: #ffffff;
-            border: 1px solid rgba(129, 140, 248, 0.45);
-            box-shadow: 0 6px 18px rgba(99, 102, 241, 0.24);
-            transform: translateY(-1px);
-        }
-
-        .form-section {
-            display: none;
-        }
-
-        .form-section.active {
-            display: block;
-            animation: sectionSwitch 0.35s var(--ease-smooth) both;
-        }
-
-        .form-group {
-            margin-bottom: 16px;
-        }
-
-        label {
-            display: block;
-            font-size: 0.74rem;
-            font-weight: 700;
-            color: var(--text-secondary);
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            margin-bottom: 7px;
-        }
-
-        input {
-            width: 100%;
-            background: rgba(6, 8, 14, 0.92);
-            border: 1px solid var(--border-subtle);
-            padding: 12px 14px;
-            border-radius: 11px;
-            color: var(--text-primary);
-            font-size: 0.92rem;
-            outline: none;
-            transition: all 0.25s var(--ease-smooth);
-        }
-
-        input:focus {
-            border-color: var(--accent-indigo-bright);
-            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.22);
-            transform: translateY(-1px);
-        }
-
-        .btn {
-            width: 100%;
-            background: linear-gradient(135deg, var(--accent-indigo), #4f46e5);
-            color: #ffffff;
-            border: 1px solid rgba(129, 140, 248, 0.5);
-            padding: 12px 16px;
-            border-radius: 12px;
-            font-weight: 700;
-            letter-spacing: 0.04em;
-            font-size: 0.88rem;
-            cursor: pointer;
-            margin-top: 6px;
-            box-shadow: 0 8px 22px rgba(99, 102, 241, 0.3);
-            transition: all 0.28s var(--ease-spring);
-        }
-
-        .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 12px 28px rgba(99, 102, 241, 0.45);
-        }
-
-        .btn:active {
-            transform: translateY(0) scale(0.98);
-        }
-
-        .btn-emerald {
-            background: linear-gradient(135deg, var(--accent-emerald), #059669);
-            color: #05110d;
-            border-color: rgba(52, 211, 153, 0.55);
-            box-shadow: 0 8px 22px rgba(16, 185, 129, 0.28);
-        }
-
-        .btn-emerald:hover {
-            box-shadow: 0 12px 28px rgba(16, 185, 129, 0.44);
-        }
-
-        .google-btn {
-            background: linear-gradient(135deg, var(--accent-crimson), #be123c);
-            color: #ffffff;
-            border-color: rgba(244, 63, 94, 0.45);
-            margin-top: 10px;
-            box-shadow: 0 8px 22px rgba(239, 68, 68, 0.26);
-        }
-
-        .google-btn:hover {
-            box-shadow: 0 12px 28px rgba(239, 68, 68, 0.42);
-        }
-
-        #error-msg {
-            color: var(--accent-crimson-bright);
-            font-size: 0.82rem;
-            text-align: center;
-            margin-top: 14px;
-            font-weight: 600;
-            min-height: 18px;
-        }
-
-        /* Mobile Device Adaptation */
-        @media (max-width: 640px), (pointer: coarse) {
-            body {
-                padding: 14px 12px;
-                align-items: center;
-                -webkit-tap-highlight-color: transparent;
-            }
-            .portal-card {
-                padding: 24px 18px;
-                border-radius: 18px;
-                max-width: 100%;
-            }
-            h2 {
-                font-size: 1.45rem;
-            }
-            .tab, input, .btn {
-                min-height: 44px;
-                font-size: 0.92rem;
-            }
-        }
-
-        body.is-mobile-device .portal-card {
-            border-color: rgba(99, 102, 241, 0.42);
+        .footer-note {
+            text-align: center; margin-top: 40px; font-size: 0.8rem; color: var(--text-muted);
+            letter-spacing: 1.5px; text-transform: uppercase; opacity: 0.7;
         }
     </style>
 </head>
 <body>
-    <div class="portal-card" id="portal-card">
-        <div class="eyebrow">Obsidian-Titanium Gateway</div>
-        <h2>NEXON PORTAL</h2>
-        <div class="subtitle">Multi-User WhatsApp Automation Hub</div>
+    <div class="scanlines"></div>
+    <div class="wrapper">
+        <header>
+            <div class="logo-area">
+                <h1>NEXON AUTOMATION HUB</h1>
+                <p>Cyber-Metallic Control Sub-Grid v3.5</p>
+            </div>
+            <div class="header-controls">
+                <div class="live-badge">
+                    <div class="pulse-dot" id="connection-pulse"></div>
+                    <span id="connection-label">Connecting...</span>
+                </div>
+                <div class="switch-container">
+                    <span id="status-text">BOT OFF</span>
+                    <label class="switch">
+                        <input type="checkbox" id="bot-toggle" onchange="toggleBotStatus()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <button class="disconnect-btn" onclick="resetSession()">
+                    🔌 Disconnect & Reset
+                </button>
+            </div>
+        </header>
 
-        <div class="tabs">
-            <div class="tab active" id="tab-signup" onclick="switchTab('signup')">Sign Up</div>
-            <div class="tab" id="tab-login" onclick="switchTab('login')">Sign In</div>
+        <div class="stats-ticker">
+            <div class="stat-box">
+                <span>Total VCF Contacts</span>
+                <h4 id="stat-contacts">0</h4>
+            </div>
+            <div class="stat-box">
+                <span>Active Batches</span>
+                <h4 id="stat-batches">0</h4>
+            </div>
+            <div class="stat-box">
+                <span>Scheduled Dispatches</span>
+                <h4 id="stat-scheduled">0</h4>
+            </div>
         </div>
 
-        <!-- SIGNUP SECTION (DEFAULT FOR NEW USERS) -->
-        <div id="signup-section" class="form-section active">
-            <div class="form-group">
-                <label>New Email Address</label>
-                <input type="email" id="signup-email" placeholder="Enter new email...">
-            </div>
-            <div class="form-group">
-                <label>Create Password</label>
-                <input type="password" id="signup-password" placeholder="Create password...">
-            </div>
-            <button type="button" class="btn btn-emerald" onclick="signupUser()">Create Account & Setup</button>
-            <button type="button" class="btn google-btn" onclick="loginGoogle()">Sign Up with Google</button>
+        <div class="nav-grid">
+            <a href="vcf.html" class="nav-card">
+                <h3>📂 1. VCF Contact Ingestion</h3>
+                <p>Upload vCard files with visual file pickers, parse contacts cleanly, and manage local database records with high security.</p>
+            </a>
+            <a href="fallback.html" class="nav-card">
+                <h3>💬 2. Unknown Fallback Settings</h3>
+                <p>Configure custom auto-reply templates for non-VCF numbers with strict anti-spam cooldown protection rules.</p>
+            </a>
+            <a href="scheduler.html" class="nav-card">
+                <h3>⏰ 3. Message Scheduler & Media</h3>
+                <p>Schedule dispatches to single or multiple contacts with direct computer file browser attachments and multi-format support.</p>
+            </a>
+            <a href="batches.html" class="nav-card">
+                <h3>👥 4. Custom Message Batches</h3>
+                <p>Group contacts into custom batches using live search filters and assign specialized automated responses instantly.</p>
+            </a>
+            <a href="telegram.html" class="nav-card">
+                <h3>🛡️ 5. Telegram Anti-Revoke Logger</h3>
+                <p>Configure independent Telegram API tokens, chat IDs, and manage real-time message/media logger toggle switches.</p>
+            </a>
+            <a href="analytics.html" class="nav-card">
+                <h3>📊 6. Live Analytics & History</h3>
+                <p>Track live dispatches, automated batch responses, and fallback interactions in a comprehensive real-time activity feed.</p>
+            </a>
         </div>
 
-        <!-- LOGIN SECTION -->
-        <div id="login-section" class="form-section">
-            <div class="form-group">
-                <label>Email Address</label>
-                <input type="email" id="login-email" placeholder="Enter email...">
-            </div>
-            <div class="form-group">
-                <label>Password</label>
-                <input type="password" id="login-password" placeholder="Enter password...">
-            </div>
-            <button type="button" class="btn" onclick="loginEmail()">Sign In</button>
-            <button type="button" class="btn google-btn" onclick="loginGoogle()">Sign In with Google</button>
+        <div class="footer-note">
+            <p style="color: #38bdf8; text-shadow: 0 0 10px rgba(56,189,248,0.6);">© 2026 ɴᴇxᴏɴ ᴀᴜᴛᴏᴍᴀᴛɪᴏɴ ɢʀɪᴅ & ʀᴏᴏᴛ-ᴀᴄᴄᴇꜱꜱ ɪɴɪᴛɪᴀʟɪᴢᴇᴅ ʙʏ <span style="color: #38bdf8; font-weight: bold; text-shadow: 0 0 12px rgba(56,189,248,0.9);">𝐃𝐄𝐕𝐈𝐋</span>. ᴀʟʟ ʀɪɢʜᴛꜱ ʀᴇꜱᴇʀᴠᴇᴅ.</p>
         </div>
-
-        <div id="error-msg"></div>
     </div>
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    <script>
+        async function fetchSystemStatus() {
+            try {
+                const res = await fetch('/api/status');
+                const data = await res.json();
+                
+                const dot = document.getElementById('connection-pulse');
+                const label = document.getElementById('connection-label');
+                const toggle = document.getElementById('bot-toggle');
+                const statusText = document.getElementById('status-text');
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyBcu6F3WznyrGT-gwv0g00FbziINprN4gg",
-            authDomain: "wa-nexon-v9.firebaseapp.com",
-            projectId: "wa-nexon-v9",
-            storageBucket: "wa-nexon-v9.firebasestorage.app",
-            messagingSenderId: "226842783211",
-            appId: "1:226842783211:web:822775e81ee0f52f667dae"
-        };
+                document.getElementById('stat-contacts').textContent = data.totalContacts || 0;
+                document.getElementById('stat-batches').textContent = data.activeBatches || 0;
+                document.getElementById('stat-scheduled').textContent = data.scheduledCount || 0;
 
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
+                if (data.status === 'connected') {
+                    dot.className = 'pulse-dot connected';
+                    label.textContent = 'WhatsApp Connected';
+                } else if (data.status === 'qr_waiting') {
+                    dot.className = 'pulse-dot qr';
+                    label.textContent = 'Scan QR in Terminal / /qr';
+                } else {
+                    dot.className = 'pulse-dot';
+                    label.textContent = 'Disconnected';
+                }
 
-        function detectMobileDevice() {
-            const uaMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-            const smallScreen = window.innerWidth <= 768;
-            if (uaMobile || smallScreen) {
-                document.body.classList.add('is-mobile-device');
-            } else {
-                document.body.classList.remove('is-mobile-device');
-            }
+                if (toggle.checked !== data.enabled) {
+                    toggle.checked = data.enabled;
+                    statusText.textContent = data.enabled ? "BOT ON" : "BOT OFF";
+                    statusText.style.color = data.enabled ? "var(--neon-emerald)" : "var(--neon-rose)";
+                }
+            } catch (err) { console.error('Status fetch error:', err); }
         }
-        detectMobileDevice();
-        window.addEventListener('resize', detectMobileDevice);
 
-        // Auto-redirect to dashboard if already logged in
-        const savedUid = localStorage.getItem('nexonUserId');
-        if (savedUid) {
-            window.location.replace(`/dashboard.html?userId=${encodeURIComponent(savedUid)}`);
+        async function toggleBotStatus() {
+            const isChecked = document.getElementById('bot-toggle').checked;
+            const statusText = document.getElementById('status-text');
+            statusText.textContent = isChecked ? "BOT ON" : "BOT OFF";
+            statusText.style.color = isChecked ? "var(--neon-emerald)" : "var(--neon-rose)";
+            await fetch('/api/config', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ enabled: isChecked })
+            });
         }
 
-        window.switchTab = (tab) => {
-            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-            document.querySelectorAll('.form-section').forEach(s => s.classList.remove('active'));
-            if (tab === 'login') {
-                document.getElementById('tab-login').classList.add('active');
-                document.getElementById('login-section').classList.add('active');
-            } else {
-                document.getElementById('tab-signup').classList.add('active');
-                document.getElementById('signup-section').classList.add('active');
-            }
-        };
-
-        window.loginDevMode = () => {
-            const username = document.getElementById('dev-user-id')?.value?.trim();
-            if (!username) {
-                document.getElementById('error-msg').textContent = '⚠️ Please enter a test username!';
+        async function resetSession() {
+            if (!confirm("⚠️ Kya aap sach mein current device disconnect karke naya QR code generate karna chahte hain?")) {
                 return;
             }
-            const cleanUid = 'user_' + username.replace(/[^a-zA-Z0-9_]/g, '_');
-            localStorage.setItem('nexonUserId', cleanUid);
-            window.location.href = `/dashboard.html?userId=${encodeURIComponent(cleanUid)}`;
-        };
 
-        async function syncUserProfile(userId, email) {
-            if (!email) return;
             try {
-                await fetch('/api/user-profile', {
+                const response = await fetch('/api/reset-session', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ userId, email })
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
                 });
+                
+                const data = await response.json();
+                alert(data.status);
+
+                setTimeout(() => {
+                    window.location.href = '/qr';
+                }, 2000);
+
             } catch (err) {
-                console.error('Failed to sync profile email:', err);
+                alert('❌ Error resetting session: ' + err.message);
             }
         }
 
-        window.loginEmail = async () => {
-            const email = document.getElementById('login-email').value.trim();
-            const password = document.getElementById('login-password').value;
-            const errorEl = document.getElementById('error-msg');
-            errorEl.textContent = '';
-
-            if (!email || !password) {
-                errorEl.textContent = '⚠️ Please enter both email and password.';
-                return;
-            }
-
-            try {
-                const res = await signInWithEmailAndPassword(auth, email, password);
-                const uid = res.user.uid;
-                const userEmail = res.user.email || email;
-                localStorage.setItem('nexonUserId', uid);
-                await syncUserProfile(uid, userEmail);
-                window.location.href = `/dashboard.html?userId=${encodeURIComponent(uid)}`;
-            } catch (err) {
-                // If the email doesn't exist yet, switch to Sign Up and register immediately
-                if (err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential') {
-                    window.switchTab('signup');
-                    document.getElementById('signup-email').value = email;
-                    document.getElementById('signup-password').value = password;
-                    try {
-                        const created = await createUserWithEmailAndPassword(auth, email, password);
-                        const uid = created.user.uid;
-                        const userEmail = created.user.email || email;
-                        localStorage.setItem('nexonUserId', uid);
-                        await syncUserProfile(uid, userEmail);
-                        window.location.href = `/dashboard.html?userId=${encodeURIComponent(uid)}`;
-                        return;
-                    } catch (signupErr) {
-                        errorEl.textContent = '❌ ' + signupErr.message;
-                        return;
-                    }
-                }
-                errorEl.textContent = '❌ ' + err.message;
-            }
-        };
-
-        window.signupUser = async () => {
-            const email = document.getElementById('signup-email').value.trim();
-            const password = document.getElementById('signup-password').value;
-            const errorEl = document.getElementById('error-msg');
-            errorEl.textContent = '';
-            try {
-                const res = await createUserWithEmailAndPassword(auth, email, password);
-                const uid = res.user.uid;
-                const userEmail = res.user.email || email;
-                localStorage.setItem('nexonUserId', uid);
-                await syncUserProfile(uid, userEmail);
-                window.location.href = `/dashboard.html?userId=${encodeURIComponent(uid)}`;
-            } catch (err) {
-                errorEl.textContent = '❌ ' + err.message;
-            }
-        };
-
-        window.loginGoogle = async () => {
-            const errorEl = document.getElementById('error-msg');
-            errorEl.textContent = '';
-            const provider = new GoogleAuthProvider();
-            try {
-                const res = await signInWithPopup(auth, provider);
-                const uid = res.user.uid;
-                const email = res.user.email;
-                localStorage.setItem('nexonUserId', uid);
-
-                if (email) {
-                    await syncUserProfile(uid, email);
-                }
-
-                window.location.href = `/dashboard.html?userId=${encodeURIComponent(uid)}`;
-            } catch (err) {
-                errorEl.textContent = '❌ ' + err.message;
-            }
+        window.onload = () => {
+            fetchSystemStatus();
+            setInterval(fetchSystemStatus, 3000);
         };
     </script>
 </body>
